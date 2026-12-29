@@ -320,3 +320,6 @@ document.querySelectorAll('.timer').forEach(e=>e.parentElement.remove());
 flags(); drawFlags(); restore(); drawTalk(); showResult(); mics(); show(D.run&&!['done'].includes(D.run.stage)&&D.run.mode==='mock'?'test':'home');
 /* GitHub Pages has no server, so hide what needs one */
 document.body.classList.add('static');
+
+/* only one recording plays at a time */
+document.addEventListener('play',e=>{if(e.target.tagName==='AUDIO')document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()})},true);
