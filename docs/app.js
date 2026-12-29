@@ -35,6 +35,8 @@ function clearAnswers(list){
   ['L','R'].forEach(p=>{if(list.includes(p)){$('score'+p).textContent='';delete D['score'+p]}}); $('afterL').hidden=true; $('model').hidden=true;
 }
 function start(list,mode){
+  /* a new writing test moves on to the next task if this one was already tried */
+  if(mode==='mock'&&list.includes('W')&&(D.ans.letter||D.self))setTask((D.wt+1)%3);
   clearAnswers(list); stopAudio();
   D.run={list,mode,i:0,pg:{}}; enter(); show('test');
 }
@@ -69,6 +71,9 @@ function play(){
   a.play().then(render).catch(render);
 }
 function stopAudio(){AUDIO.forEach(f=>{const a=$('a_'+f);a.onended=a.ontimeupdate=null;a.pause();a.currentTime=0})}
+D.wt=D.wt||0; D.letters=D.letters||{};
+function setTask(n){D.letters[D.wt]=D.ans.letter||''; D.wt=n; D.ans.letter=D.letters[n]||''; delete D.self; $('model').hidden=true; save(); restore()}
+const DUR=[708,428,732];
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function render(){
   const r=D.run, on=!!r&&viewing==='test';
@@ -87,7 +92,7 @@ function render(){
   document.querySelectorAll('[data-check]').forEach(b=>b.hidden=mock&&(s==='read'||s==='write'));
   $('s1').hidden=mock&&(s==='p2'||s==='s2'); $('s2').hidden=mock&&(s==='p1'||s==='s1'); $('s3').hidden=mock&&s!=='done';
   const st=$('status'); let msg='';
-  if(s==='audio'){const a=$('a_'+AUDIO[r.track]); msg=`<b>Recording ${r.track+1} of 3</b> ${a.paused?'<button data-resume>Play recording</button>':'is playing. Answer as you listen.'}`}
+  if(s==='audio'){const a=$('a_'+AUDIO[r.track]), at=Math.floor(a.currentTime); msg=`<b>Recording ${r.track+1} of 3</b> ${a.paused?'<button data-resume>Play recording</button>':'is playing. Answer as you listen.'}<br><progress max="${DUR[r.track]}" value="${at}"></progress> ${fmt(at)} / ${fmt(DUR[r.track])}`}
   if(s==='check')msg='Check your answers.';
   if(s==='read')msg='Reading time: read the case notes. You cannot write yet.';
   if(s==='write')msg='Writing time.';
@@ -99,7 +104,12 @@ function render(){
   $('barTitle').textContent=MOD[m][0]+(mock?' mock':' practice');
   const keys=Object.keys(KEY).filter(k=>k[0]===m);
   $('barCount').textContent=keys.length?keys.filter(k=>D.ans[k]).length+' / '+keys.length+' answered':'';
-  $('clock').textContent=r.end&&!over?fmt(Math.max(0,Math.ceil((r.end-Date.now())/1000))):'';
+  let left=r.end&&!over?Math.ceil((r.end-Date.now())/1000):null;
+  /* listening: time left = rest of the recordings plus 2 minutes to check */
+  if(s==='audio')left=DUR.slice(r.track).reduce((x,y)=>x+y,0)-Math.floor($('a_'+AUDIO[r.track]).currentTime)+120;
+  $('clock').textContent=left===null?'':fmt(Math.max(0,left))+' left';
+  $('wsel').value=D.wt; $('wsel').disabled=mock&&s!=='done';
+  document.querySelectorAll('.wtask,.wm').forEach(e=>e.hidden=+e.dataset.t!==D.wt);
   $('finish').hidden=!mock||over;
 }
 setInterval(()=>{const r=D.run; if(!r)return; if(r.end&&!['done','next'].includes(r.stage)&&Date.now()>=r.end)advance(); else render()},500);
@@ -146,14 +156,15 @@ function mark(p,practice){
 
 /* ---- answers ---- */
 function restore(){
-  document.querySelectorAll('#test input[type=text],#test select,#letter').forEach(e=>e.value=D.ans[e.id]||'');
+  document.querySelectorAll('#test input[type=text],#test select:not(#wsel),#letter').forEach(e=>e.value=D.ans[e.id]||'');
   document.querySelectorAll('#test input[type=radio]').forEach(e=>e.checked=D.ans[e.name]===e.value);
   document.querySelectorAll('#feedback select,#fText').forEach(e=>e.value=D.ans[e.id]||'');
   wc();
 }
 const words=()=>($('letter').value.trim().match(/\S+/g)||[]).length;
 function wc(){$('wc').textContent=words()+' words'}
-addEventListener('input',e=>{const x=e.target; if(x.type==='file'||(!x.id&&!x.name))return; D.ans[x.type==='radio'?x.name:x.id]=x.value; save(); if(x.id==='letter')wc(); render()});
+addEventListener('input',e=>{const x=e.target; if(x.id==='wsel'){setTask(+x.value); render(); return}
+  if(x.type==='file'||(!x.id&&!x.name))return; D.ans[x.type==='radio'?x.name:x.id]=x.value; save(); if(x.id==='letter')wc(); render()});
 
 /* ---- photos and letter check ---- */
 $('photos').addEventListener('change',async e=>{

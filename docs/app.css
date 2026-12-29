@@ -28,3 +28,5 @@ body.locked .only-practice{display:none}
 .say{display:flex;gap:6px}.say .line{flex:1;width:auto;min-width:0}.debrief{white-space:pre-wrap}.partner summary{cursor:pointer;font-size:.9rem}
 .howto{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 16px}.howto li{margin:6px 0}
 .staticnote{display:none}body.static .staticnote{display:block}body.static .ai,body.static [data-check],body.static #upbox,body.static #upbox+p{display:none}
+
+progress{width:60%;vertical-align:middle}#wsel{max-width:100%}

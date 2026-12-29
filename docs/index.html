@@ -235,7 +235,8 @@
 <fieldset><legend><b>40.</b> The writer says manufacturers’ warnings <span class="mark" id="mR40"></span></legend><label><input type="radio" name="R40" id="R40A" value="A"> A. are absent</label><label><input type="radio" name="R40" id="R40B" value="B"> B. are often overlooked easily</label><label><input type="radio" name="R40" id="R40C" value="C"> C. are deliberately misleading</label><label><input type="radio" name="R40" id="R40D" value="D"> D. are written for clinicians</label></fieldset>
 <fieldset><legend><b>41.</b> Clinicians are advised to explain a watch’s limits <span class="mark" id="mR41"></span></legend><label><input type="radio" name="R41" id="R41A" value="A"> A. only after a false alarm</label><label><input type="radio" name="R41" id="R41B" value="B"> B. in writing</label><label><input type="radio" name="R41" id="R41C" value="C"> C. early, before confusion arises</label><label><input type="radio" name="R41" id="R41D" value="D"> D. to older patients alone</label></fieldset>
 <fieldset><legend><b>42.</b> The writer’s overall view is that wearable devices <span class="mark" id="mR42"></span></legend><label><input type="radio" name="R42" id="R42A" value="A"> A. should be discouraged</label><label><input type="radio" name="R42" id="R42B" value="B"> B. will soon replace consultations</label><label><input type="radio" name="R42" id="R42C" value="C"> C. are useful if their readings are kept in perspective</label><label><input type="radio" name="R42" id="R42D" value="D"> D. are too inaccurate to matter</label></fieldset></div></div></div><div class="pager" id="pagerR"></div><button class="primary only-practice" data-mark="R">Submit reading</button></div><p class="score" id="scoreR" aria-live="polite"></p></div><div id="W"><h2 class="band">Writing sub-test</h2><p>Reading time 5 minutes, writing time 40 minutes.</p>
-<p><strong>Case notes</strong></p>
+<p><label for="wsel"><b>Writing task</b></label> <select id="wsel"><option value="0">1. Referral to a gastroenterologist</option><option value="1">2. Referral to a dietitian</option><option value="2">3. Discharge letter to a GP</option></select></p>
+<div class="wtask" data-t="0"><p><strong>Case notes</strong></p>
 <p>You are a GP at Hillview Family Practice. Today is 10 November 2026.</p>
 <p><strong>Patient:</strong> Mr Peter Lawson, date of birth 14 March 1961</p>
 <p><strong>Social:</strong> retired bus driver; married; daughter’s wedding next month; ex-smoker (stopped 2019)</p>
@@ -249,7 +250,37 @@
 <ul><li>results: haemoglobin 96 g/L (low); MCV 72 fL (low); ferritin 6 µg/L (low)</li><li>weight 79 kg (84 kg in May)</li><li>abdomen: soft, no mass; rectal examination: no mass</li><li>assessment: iron deficiency anaemia; suspected bowel cancer</li><li>plan: ferrous sulfate 200 mg once daily; urgent referral for colonoscopy; patient informed of concern, is anxious</li></ul>
 <p><strong>Writing task</strong></p>
 <p>Write a letter to Dr Helen Marsh, Gastroenterologist, City General Hospital, referring Mr Lawson for urgent assessment.</p>
-<p>In your answer: expand the relevant notes into complete sentences; do not use note form; use letter format. The body of the letter should be approximately 180–200 words.</p><h3>Your letter</h3><p>Type it here, or write it on paper.</p><textarea id="letter" rows="18" aria-label="Your letter"></textarea><p id="wc">0 words</p><div class="upload" id="upbox"><label for="photos"><b>Upload photos of your letter</b> (up to 3 pages, in page order)</label><input type="file" id="photos" accept="image/*" multiple><div id="thumbs"></div></div><p class="small">Checking sends your letter or photos to an AI service. Leave out your name and any real patient details.</p><p><button class="primary" data-check="typed">Check my typed letter</button> <button data-check="photo">Check my photos</button></p><div id="fbk" aria-live="polite"></div><p><button id="selfdone" class="primary">I have finished: show the model letter</button></p><div id="modelbox"><button data-show="model">Show model letter</button><div id="model" hidden><h3>Model letter</h3><p>10 November 2026</p>
+<p>In your answer: expand the relevant notes into complete sentences; do not use note form; use letter format. The body of the letter should be approximately 180–200 words.</p></div><div class="wtask" data-t="1" hidden><p><strong>Case notes</strong></p>
+<p>You are a GP at Hillview Family Practice. Today is 17 November 2026.</p>
+<p><strong>Patient:</strong> Mrs Grace Okafor, date of birth 22 May 1958</p>
+<p><strong>Social:</strong> retired librarian; husband died May 2026; lives alone; daughter visits at weekends and is willing to help with shopping; enjoys gardening</p>
+<p><strong>History:</strong> hypertension; osteoporosis; cataract surgery 2019</p>
+<p><strong>Medicines:</strong> amlodipine 5 mg daily; alendronic acid 70 mg weekly; calcium and vitamin D supplement daily</p>
+<p><strong>Allergies:</strong> none known</p>
+<p><strong>10 November 2026</strong></p>
+<ul><li>daughter worried: clothes loose</li><li>rarely cooks since husband’s death; tea and toast for breakfast; often skips lunch; small evening meal</li><li>loose dentures: difficulty chewing meat and raw vegetables</li><li>grieving; offered counselling, declined for now</li><li>plan: blood tests; review in 1 week</li></ul>
+<p><strong>17 November 2026 (today)</strong></p>
+<ul><li>weight 52 kg (60 kg in May); height 1.62 m; BMI 19.8</li><li>weight loss not intended</li><li>examination: unremarkable</li><li>full blood count, thyroid function, glucose, renal function, calcium: normal</li><li>plan: refer to dentist (done); refer to dietitian; review weight in 4 weeks</li></ul>
+<p><strong>Writing task</strong></p>
+<p>Write a letter to Ms Laura Bennett, Community Dietitian, Riverside Community Health Centre, referring Mrs Okafor for dietary assessment and advice.</p>
+<p>In your answer: expand the relevant notes into complete sentences; do not use note form; use letter format. The body of the letter should be approximately 180–200 words.</p></div><div class="wtask" data-t="2" hidden><p><strong>Case notes</strong></p>
+<p>You are a doctor on a medical ward at City General Hospital. Today is 20 November 2026.</p>
+<p><strong>Patient:</strong> Mr David Mwale, date of birth 3 February 1952</p>
+<p><strong>Social:</strong> retired teacher; lives with wife; ex-smoker (stopped 2021); wears a hearing aid</p>
+<p><strong>History:</strong> type 2 diabetes; hypertension</p>
+<p><strong>Medicines on admission:</strong> metformin 500 mg twice daily; ramipril 5 mg daily</p>
+<p><strong>Allergies:</strong> none known</p>
+<p><strong>15 November 2026 (admission)</strong></p>
+<ul><li>3 days of cough, green sputum, fever; breathless</li><li>temperature 38.6 °C; pulse 104; BP 118/70; respiratory rate 24; oxygen saturation 91% on air; not confused</li><li>chest X-ray: right lower lobe consolidation</li><li>urea 8.2 mmol/L; creatinine 128 µmol/L (usual 90)</li><li>diagnosis: community-acquired pneumonia (CURB-65 score 2) with acute kidney injury</li><li>treatment: oxygen; intravenous fluids; amoxicillin and clarithromycin; ramipril withheld</li></ul>
+<p><strong>17 November 2026</strong></p>
+<ul><li>afebrile; oxygen stopped; antibiotics now all oral</li><li>creatinine 101 µmol/L</li></ul>
+<p><strong>19 November 2026</strong></p>
+<ul><li>5-day antibiotic course completed</li></ul>
+<p><strong>20 November 2026 (discharge)</strong></p>
+<ul><li>temperature 36.8 °C; respiratory rate 16; oxygen saturation 96% on air</li><li>creatinine 92 µmol/L; walking independently; mild cough remains</li><li>metformin continued; ramipril still withheld</li><li>GP to: check renal function and blood pressure in 1 week, restart ramipril if stable; arrange chest X-ray in 6 weeks</li></ul>
+<p><strong>Writing task</strong></p>
+<p>Write a discharge letter to Dr Amir Shah, GP, Parkside Medical Centre, outlining Mr Mwale’s admission and the follow-up required.</p>
+<p>In your answer: expand the relevant notes into complete sentences; do not use note form; use letter format. The body of the letter should be approximately 180–200 words.</p></div><h3>Your letter</h3><p>Type it here, or write it on paper.</p><textarea id="letter" rows="18" aria-label="Your letter"></textarea><p id="wc">0 words</p><div class="upload" id="upbox"><label for="photos"><b>Upload photos of your letter</b> (up to 3 pages, in page order)</label><input type="file" id="photos" accept="image/*" multiple><div id="thumbs"></div></div><p class="small">Checking sends your letter or photos to an AI service. Leave out your name and any real patient details.</p><p><button class="primary" data-check="typed">Check my typed letter</button> <button data-check="photo">Check my photos</button></p><div id="fbk" aria-live="polite"></div><p><button id="selfdone" class="primary">I have finished: show the model letter</button></p><div id="modelbox"><button data-show="model">Show model letter</button><div id="model" hidden><div class="wm" data-t="0"><h3>Model letter</h3><p>10 November 2026</p>
 <p>Dr Helen Marsh<br>Gastroenterologist<br>City General Hospital</p>
 <p>Dear Dr Marsh,</p>
 <p><strong>Urgent: Mr Peter Lawson, DOB 14 March 1961</strong></p>
@@ -261,7 +292,31 @@
 <p>I would be grateful if you could see him urgently. Please do not hesitate to contact me if you require further information.</p>
 <p>Yours sincerely,</p>
 <p>Doctor</p>
-<p><strong>Left out on purpose:</strong> osteoarthritis, hay fever and the daughter’s wedding, which do not affect this referral.</p></div></div></div><div id="S"><h2 class="band">Speaking sub-test</h2><p>You are the doctor. Work with a partner who plays the patient.</p><div id="s1"><h3>Role play 1: sore throat</h3>
+<p><strong>Left out on purpose:</strong> osteoarthritis, hay fever and the daughter’s wedding, which do not affect this referral.</p></div><div class="wm" data-t="1" hidden><h3>Model letter</h3><p>17 November 2026</p>
+<p>Ms Laura Bennett<br>Community Dietitian<br>Riverside Community Health Centre</p>
+<p>Dear Ms Bennett,</p>
+<p><strong>Re: Mrs Grace Okafor, DOB 22 May 1958</strong></p>
+<p>I am writing to refer Mrs Okafor, aged 68, for dietary assessment and advice. She has unintentionally lost 8 kg over the past six months, and her current intake is poor.</p>
+<p>Since her husband died in May, Mrs Okafor, who lives alone, has rarely cooked. She usually has tea and toast for breakfast, often skips lunch and eats only a small evening meal. Loose dentures also make it difficult for her to chew meat and raw vegetables.</p>
+<p>Today, she weighed 52 kg, compared with 60 kg in May, and her BMI is 19.8. Examination was unremarkable, and her full blood count, thyroid function, glucose, renal function and calcium were normal.</p>
+<p>Her medical history includes hypertension and osteoporosis. She takes amlodipine 5 mg daily, alendronic acid 70 mg weekly and a daily calcium and vitamin D supplement. She has no known allergies.</p>
+<p>Mrs Okafor is grieving and has declined counselling for the present. Her daughter visits at weekends and is willing to help with shopping.</p>
+<p>I have referred her to a dentist and will review her weight in four weeks. I would be grateful if you could assess her and advise on a suitable eating plan, including whether nutritional supplements are needed.</p>
+<p>Yours sincerely,</p>
+<p>Doctor</p>
+<p><strong>Left out on purpose:</strong> cataract surgery and gardening, which do not affect dietary care.</p></div><div class="wm" data-t="2" hidden><h3>Model letter</h3><p>20 November 2026</p>
+<p>Dr Amir Shah<br>General Practitioner<br>Parkside Medical Centre</p>
+<p>Dear Dr Shah,</p>
+<p><strong>Re: Mr David Mwale, DOB 3 February 1952</strong></p>
+<p>Mr Mwale, aged 74, is being discharged today following treatment for community-acquired pneumonia complicated by acute kidney injury. I would be grateful if you could arrange his follow-up.</p>
+<p>He was admitted on 15 November with three days of productive cough, fever and breathlessness. His temperature was 38.6 °C, respiratory rate 24 and oxygen saturation 91% on air. A chest X-ray showed right lower lobe consolidation, and his creatinine was raised at 128 µmol/L. His CURB-65 score was 2.</p>
+<p>He received oxygen, intravenous fluids, amoxicillin and clarithromycin, and ramipril was withheld. He improved steadily and completed a five-day antibiotic course on 19 November.</p>
+<p>Today, he is afebrile, with oxygen saturation of 96% on air. His creatinine has fallen to 92 µmol/L, and he is walking independently, although a mild cough remains.</p>
+<p>Mr Mwale has type 2 diabetes and hypertension. He should continue metformin 500 mg twice daily. Ramipril 5 mg daily remains on hold. He is an ex-smoker with no known allergies.</p>
+<p>Please check his renal function and blood pressure in one week and restart ramipril if these are stable. Please also arrange a repeat chest X-ray in six weeks.</p>
+<p>Yours sincerely,</p>
+<p>Doctor</p>
+<p><strong>Left out on purpose:</strong> his former job, hearing aid and home circumstances, which do not change the follow-up.</p></div></div></div></div><div id="S"><h2 class="band">Speaking sub-test</h2><p>You are the doctor. Work with a partner who plays the patient.</p><div id="s1"><h3>Role play 1: sore throat</h3>
 <p><strong>Candidate card.</strong> Setting: general practice. A 29-year-old has had a sore throat and runny nose for three days. There is mild redness of the throat, no fever, no pus on the tonsils and no swollen glands. You think a virus is the cause.</p>
 <p>Tasks:</p>
 <ul><li>Find out about symptoms and the patient’s concerns.</li><li>Explain why you think the infection is viral.</li><li>Explain why antibiotics will not help, and can cause harm.</li><li>Advise on relieving symptoms.</li><li>Explain when to come back.</li></ul>
