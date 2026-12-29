@@ -36,7 +36,8 @@ function clearAnswers(list){
 }
 function start(list,mode){
   /* a new writing test moves on to the next task if this one was already tried */
-  if(mode==='mock'&&list.includes('W')&&(D.ans.letter||D.self))setTask((D.wt+1)%3);
+  if(mode==='mock'&&list.includes('W')&&(D.ans.letter||D.self))setTask((D.wt+1)%5);
+  if(mode==='mock'&&list.includes('S')){if(D.spoke){D.st=(D.st+1)%5; drawSets()} D.spoke=1}
   clearAnswers(list); stopAudio();
   D.run={list,mode,i:0,pg:{}}; enter(); show('test');
 }
@@ -71,8 +72,31 @@ function play(){
   a.play().then(render).catch(render);
 }
 function stopAudio(){AUDIO.forEach(f=>{const a=$('a_'+f);a.onended=a.ontimeupdate=null;a.pause();a.currentTime=0})}
-D.wt=D.wt||0; D.letters=D.letters||{};
-function setTask(n){D.letters[D.wt]=D.ans.letter||''; D.wt=n; D.ans.letter=D.letters[n]||''; delete D.self; $('model').hidden=true; save(); restore()}
+/* profession, writing task and speaking set */
+D.prof=D.prof||(D.goal==='oet-nur'?'nur':'med'); D.wt=D.wt||0; D.st=D.st||0; D.letters=D.letters||{};
+const keepLetter=()=>{D.letters[D.prof+D.wt]=D.ans.letter||''};
+const loadLetter=()=>{D.ans.letter=D.letters[D.prof+D.wt]||''; delete D.self; $('model').hidden=true; save(); restore()};
+function setTask(n){keepLetter(); D.wt=n; loadLetter()}
+function setProf(p){if(p!==D.prof){keepLetter(); D.prof=p; D.wt=0; D.st=0; D.talk={}; loadLetter()} D.goal='oet-'+p; drawSets(); save()}
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function addSets(){
+  ['med','nur'].forEach(p=>SETS.W[p].forEach((w,i)=>{
+    const n=i+(p==='med'?3:0);
+    [['.wtask',w.task,'wtask'],['.wm',w.model,'wm']].forEach(([sel,html,cls])=>{
+      const all=document.querySelectorAll(sel), d=document.createElement('div'); d.className=cls; d.dataset.p=p; d.dataset.t=n; d.hidden=true; d.innerHTML=html; all[all.length-1].after(d)})}));
+  ['s1','s2'].forEach(id=>{const box=$(id), o=document.createElement('div'); o.className='orig'; while(box.firstChild)o.append(box.firstChild); const alt=document.createElement('div'); alt.className='alt'; box.append(o,alt)});
+}
+function drawSets(){
+  const med=D.prof==='med', titles=(med?['Referral to a gastroenterologist','Referral to a dietitian','Discharge letter to a GP']:[]).concat(SETS.W[D.prof].map(w=>w.title));
+  $('wsel').innerHTML=titles.map((t,i)=>`<option value="${i}">${i+1}. ${esc(t)}</option>`).join(''); $('wsel').value=D.wt;
+  const sp=(med?[null]:[]).concat(SETS.S[D.prof]);
+  $('ssel').innerHTML=sp.map((x,i)=>`<option value="${i}">Set ${i+1}</option>`).join(''); $('ssel').value=D.st;
+  const set=sp[D.st];
+  ['s1','s2'].forEach((id,i)=>{const o=$(id).querySelector('.orig'), alt=$(id).querySelector('.alt'); o.hidden=!!set; alt.hidden=!set;
+    if(set){const r=set[i]; alt.innerHTML=`<h3>Role play ${i+1}: ${esc(r.title)}</h3><p><strong>Candidate card.</strong> ${esc(r.card)}</p><p>Tasks:</p><ul>${r.tasks.map(t=>'<li>'+esc(t)+'.</li>').join('')}</ul><details class="partner"><summary>Partner card (open only if you are playing the patient or relative)</summary><p>${esc(r.partner)}</p></details>`}});
+  document.querySelectorAll('.profname').forEach(e=>e.textContent=med?'OET Medicine':'OET Nursing');
+  document.querySelectorAll('.role').forEach(e=>e.textContent=med?'doctor':'nurse');
+}
 const DUR=[708,428,732];
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function render(){
@@ -108,8 +132,8 @@ function render(){
   /* listening: time left = rest of the recordings plus 2 minutes to check */
   if(s==='audio')left=DUR.slice(r.track).reduce((x,y)=>x+y,0)-Math.floor($('a_'+AUDIO[r.track]).currentTime)+120;
   $('clock').textContent=left===null?'':fmt(Math.max(0,left))+' left';
-  $('wsel').value=D.wt; $('wsel').disabled=mock&&s!=='done';
-  document.querySelectorAll('.wtask,.wm').forEach(e=>e.hidden=+e.dataset.t!==D.wt);
+  $('wsel').value=D.wt; $('ssel').value=D.st; $('wsel').disabled=$('ssel').disabled=mock&&s!=='done';
+  document.querySelectorAll('.wtask,.wm').forEach(e=>e.hidden=e.dataset.p!==D.prof||+e.dataset.t!==D.wt);
   $('finish').hidden=!mock||over;
 }
 setInterval(()=>{const r=D.run; if(!r)return; if(r.end&&!['done','next'].includes(r.stage)&&Date.now()>=r.end)advance(); else render()},500);
@@ -156,7 +180,7 @@ function mark(p,practice){
 
 /* ---- answers ---- */
 function restore(){
-  document.querySelectorAll('#test input[type=text],#test select:not(#wsel),#letter').forEach(e=>e.value=D.ans[e.id]||'');
+  document.querySelectorAll('#test input[type=text],#test select:not(#wsel):not(#ssel),#letter').forEach(e=>e.value=D.ans[e.id]||'');
   document.querySelectorAll('#test input[type=radio]').forEach(e=>e.checked=D.ans[e.name]===e.value);
   document.querySelectorAll('#feedback select,#fText').forEach(e=>e.value=D.ans[e.id]||'');
   wc();
@@ -164,6 +188,7 @@ function restore(){
 const words=()=>($('letter').value.trim().match(/\S+/g)||[]).length;
 function wc(){$('wc').textContent=words()+' words'}
 addEventListener('input',e=>{const x=e.target; if(x.id==='wsel'){setTask(+x.value); render(); return}
+  if(x.id==='ssel'){D.st=+x.value; D.talk={}; drawSets(); save(); render(); return}
   if(x.type==='file'||(!x.id&&!x.name))return; D.ans[x.type==='radio'?x.name:x.id]=x.value; save(); if(x.id==='letter')wc(); render()});
 
 /* ---- photos and letter check ---- */
@@ -299,7 +324,7 @@ $('finish').onclick=()=>{const b=$('finish'); if(b.dataset.sure){delete b.datase
 addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b){if(!e.target.closest('#menu'))menu(false); return} const d=b.dataset, a=b.closest('.ai');
   if(b.id==='menuBtn')return menu($('menu').hidden);
-  if(d.pick){menu(false); D.goal='oet-med'; save(); if(d.pick==='F'){show('modules'); document.querySelector('[data-mock]').click()} else openModule(d.pick); return}
+  if(d.pick){menu(false); setProf(d.p||'med'); if(d.pick==='F'){show('modules'); document.querySelector('[data-mock]').click()} else openModule(d.pick); return}
   if(d.q){field(d.q).scrollIntoView({block:'center'}); field(d.q).focus({preventScroll:true})}
   if(d.flag){e.preventDefault(); D.flags[d.flag]=!D.flags[d.flag]; save(); drawFlags(); render()}
   if(d.page||d.to!==undefined){const p=b.closest('.pager').id.slice(-1); turn(p,d.to!==undefined?+d.to:((D.run.pg||{})[p]||0)+ +d.page)}
@@ -307,7 +332,7 @@ addEventListener('click',e=>{
   if(d.say!==undefined)say(a);
   if(d.debrief!==undefined)debrief(a,b);
   if(d.again!==undefined){hush(); delete D.talk[a.dataset.card]; save(); drawTalk()}
-  if(d.goal){D.goal=d.goal; save(); show('modules')}
+  if(d.goal){setProf(d.goal==='oet-nur'?'nur':'med'); show('modules')}
   if(d.go)show(d.go);
   if(d.mod)openModule(d.mod);
   if(d.mock)ask('Full mock test',RULES.F.concat('Your earlier answers will be cleared.'),()=>start(['L','R','W','S'],'mock'));
@@ -328,7 +353,7 @@ async function send(b){
 $('selfdone').onclick=()=>{D.self=1; save(); render()};
 /* the self-contained timer buttons from practice pages */
 document.querySelectorAll('.timer').forEach(e=>e.parentElement.remove());
-flags(); drawFlags(); restore(); drawTalk(); showResult(); mics(); show(D.run&&!['done'].includes(D.run.stage)&&D.run.mode==='mock'?'test':'home');
+addSets(); drawSets(); flags(); drawFlags(); restore(); drawTalk(); showResult(); mics(); show(D.run&&!['done'].includes(D.run.stage)&&D.run.mode==='mock'?'test':'home');
 /* GitHub Pages has no server, so hide what needs one */
 document.body.classList.add('static');
 
