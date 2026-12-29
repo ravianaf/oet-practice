@@ -30,3 +30,5 @@ body.locked .only-practice{display:none}
 .staticnote{display:none}body.static .staticnote{display:block}body.static .ai,body.static [data-check],body.static #upbox,body.static #upbox+p{display:none}
 
 progress{width:60%;vertical-align:middle}#wsel{max-width:100%}
+
+#gate{position:fixed;inset:0;z-index:50;background:#e8eef7;display:flex;align-items:center;justify-content:center;padding:20px}#gate[hidden]{display:none}body.gated{overflow:hidden}body.gated>*:not(#gate){visibility:hidden}
