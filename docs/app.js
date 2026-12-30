@@ -38,6 +38,7 @@ function start(list,mode){
   /* a new writing test moves on to the next task if this one was already tried */
   if(mode==='mock'&&list.includes('W')&&(D.ans.letter||D.self))setTask((D.wt+1)%$('wsel').options.length);
   if(mode==='mock'&&list.includes('S')){if(D.spoke){D.st=(D.st+1)%5; drawSets()} D.spoke=1}
+  if(mode==='mock'&&list.includes('R')){if(D.read)newR(((D.rt||0)+1)%RT.length); D.read=1}
   clearAnswers(list); stopAudio();
   D.run={list,mode,i:0,pg:{}}; enter(); show('test');
 }
@@ -133,7 +134,7 @@ function render(){
   /* listening: time left = rest of the recordings plus 2 minutes to check */
   if(s==='audio')left=DUR.slice(r.track).reduce((x,y)=>x+y,0)-Math.floor($('a_'+AUDIO[r.track]).currentTime)+120;
   $('clock').textContent=left===null?'':fmt(Math.max(0,left))+' left';
-  $('wsel').value=D.wt; $('ssel').value=D.st; $('wsel').disabled=$('ssel').disabled=mock&&s!=='done';
+  $('wsel').value=D.wt; $('ssel').value=D.st; $('wsel').disabled=$('ssel').disabled=$('rsel').disabled=mock&&s!=='done';
   document.querySelectorAll('.wtask,.wm').forEach(e=>e.hidden=e.dataset.p!==D.prof||+e.dataset.t!==D.wt);
   $('finish').hidden=!mock||over;
 }
@@ -157,11 +158,42 @@ function pages(){
 function turn(p,n){(D.run.pg||(D.run.pg={}))[p]=n; save(); render(); $(p).scrollIntoView(); scrollBy(0,-150)}
 function flags(){
   for(const k of Object.keys(KEY)){
+    if(document.querySelector('[data-flag="'+k+'"]'))continue;
     const b=document.createElement('button'); b.className='flag'; b.dataset.flag=k; b.textContent='\u2691'; b.title='Flag question '+k.slice(1); b.setAttribute('aria-label',b.title);
     const t=$(k); if(t)$('m'+k).after(b); else field(k).closest('fieldset').querySelector('legend').append(b);
   }
 }
 const drawFlags=()=>document.querySelectorAll('.flag').forEach(b=>b.setAttribute('aria-pressed',!!D.flags[b.dataset.flag]));
+
+/* ---- extra reading tests: swap the three pages and the R part of the key ---- */
+const R1={pages:[...$('R').querySelectorAll('.page')].map(x=>x.innerHTML),key:Object.fromEntries(Object.entries(KEY).filter(e=>e[0][0]==='R'))};
+const RT=['pressure injuries'].concat(RSETS.map(t=>t.topic));
+RT.forEach((t,i)=>$('rsel').add(new Option('Test '+(i+1)+': '+t,i)));
+function rbuild(t){
+  const key={}; let n=0;
+  const mk=k=>`<span class="mark" id="mR${k}"></span>`;
+  const input=k=>`<input type="text" id="R${k}" aria-label="Question ${k}" autocomplete="off" spellcheck="false">${mk(k)}`;
+  const mc=(stem,o,ans)=>{const k=++n; key['R'+k]=ans; return `<fieldset><legend><b>${k}.</b> ${stem} ${mk(k)}</legend>`+o.map((x,i)=>{const v='ABCD'[i]; return `<label><input type="radio" name="R${k}" id="R${k}${v}" value="${v}"> ${v}. ${x}</label>`}).join('')+'</fieldset>'};
+  let A=`<h2 class="band">Reading sub-test &ndash; Part A</h2><h3>Part A: ${t.topic} (15 minutes)</h3>`+t.a.map(([h,b])=>`<p><strong>${h}</strong></p>${b}`).join('');
+  A+='<p><strong>Questions 1\u20137.</strong> In which text (A, B, C or D) can you find information about</p>';
+  t.match.forEach(([q,v])=>{const k=++n; key['R'+k]=v; A+=`<p class="q"><b>${k}.</b> ${q} <select id="R${k}" aria-label="Question ${k}"><option value="">\u2013</option><option>A</option><option>B</option><option>C</option><option>D</option></select>${mk(k)}</p>`});
+  A+='<p><strong>Questions 8\u201314.</strong> Answer each question with a word or short phrase from the texts.</p>';
+  t.short.forEach(([q,v])=>{const k=++n; key['R'+k]=v; A+=`<p class="q"><b>${k}.</b> ${q} ${input(k)}</p>`});
+  A+='<p><strong>Questions 15\u201320.</strong> Complete each sentence with a word or short phrase from the texts.</p>';
+  t.comp.forEach(([x,y,v])=>{const k=++n; key['R'+k]=v; A+=`<p class="q"><b>${k}.</b> ${x} ${input(k)} ${y==='.'?'':y}</p>`});
+  const B='<h2 class="band">Reading sub-test &ndash; Part B</h2><p>Choose A, B or C.</p>'+t.b.map(([h,text,stem,o,ans],i)=>`<p><strong>Extract ${i+1}. ${h}</strong><br>${text}</p>`+mc(stem,o,ans)).join('');
+  const C='<h2 class="band">Reading sub-test &ndash; Part C</h2>'+t.c.map(([h,ps,qs],i)=>{const from=n+1; const q=qs.map(x=>mc(...x)).join(''); return `<div class="split"><div class="passage"><h3>Part C: text ${i+1} (questions ${from}\u2013${n})</h3><p><strong>${h}</strong></p>${ps.map(p=>'<p>'+p+'</p>').join('')}</div><div class="qs">${q}</div></div>`}).join('');
+  return {pages:[A,B,C],key};
+}
+function setR(i){
+  D.rt=RSETS[i-1]?i:0;
+  const t=D.rt?rbuild(RSETS[D.rt-1]):R1;
+  $('R').querySelectorAll('.page').forEach((x,n)=>x.innerHTML=t.pages[n]);
+  Object.keys(KEY).filter(k=>k[0]==='R').forEach(k=>delete KEY[k]); Object.assign(KEY,t.key);
+  $('rsel').value=D.rt; $('pagerR').dataset.h=''; flags(); drawFlags(); restore(); save();
+}
+/* answers belong to one test, so changing test clears them */
+function newR(i){clearAnswers(['R']); if(D.run){D.run.pg={}; D.run.marked=false} setR(i)}
 
 /* ---- marking of L and R ---- */
 const norm=s=>s.toLowerCase().replace(/[.,;]+$/,'').replace(/\s+/g,' ').trim();
@@ -181,7 +213,7 @@ function mark(p,practice){
 
 /* ---- answers ---- */
 function restore(){
-  document.querySelectorAll('#test input[type=text],#test select:not(#wsel):not(#ssel),#letter').forEach(e=>e.value=D.ans[e.id]||'');
+  document.querySelectorAll('#test input[type=text],#test select:not(#wsel):not(#ssel):not(#rsel),#letter').forEach(e=>e.value=D.ans[e.id]||'');
   document.querySelectorAll('#test input[type=radio]').forEach(e=>e.checked=D.ans[e.name]===e.value);
   document.querySelectorAll('#feedback select,#fText').forEach(e=>e.value=D.ans[e.id]||'');
   wc();
@@ -189,6 +221,7 @@ function restore(){
 const words=()=>($('letter').value.trim().match(/\S+/g)||[]).length;
 function wc(){$('wc').textContent=words()+' words'}
 addEventListener('input',e=>{const x=e.target; if(x.id==='wsel'){setTask(+x.value); render(); return}
+  if(x.id==='rsel'){newR(+x.value); render(); return}
   if(x.id==='ssel'){D.st=+x.value; D.talk={}; drawSets(); save(); render(); return}
   if(x.type==='file'||(!x.id&&!x.name))return; D.ans[x.type==='radio'?x.name:x.id]=x.value; save(); if(x.id==='letter')wc(); render()});
 
@@ -355,7 +388,7 @@ async function send(b){
 $('selfdone').onclick=()=>{D.self=1; save(); render()};
 /* the self-contained timer buttons from practice pages */
 document.querySelectorAll('.timer').forEach(e=>e.parentElement.remove());
-addSets(); drawSets(); flags(); drawFlags(); restore(); drawTalk(); showResult(); mics(); show(D.run&&!['done'].includes(D.run.stage)&&D.run.mode==='mock'?'test':'home');
+addSets(); drawSets(); setR(D.rt||0); flags(); drawFlags(); restore(); drawTalk(); showResult(); mics(); show(D.run&&!['done'].includes(D.run.stage)&&D.run.mode==='mock'?'test':'home');
 /* GitHub Pages has no server, so hide what needs one */
 document.body.classList.add('static');
 
