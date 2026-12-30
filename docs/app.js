@@ -36,7 +36,7 @@ function clearAnswers(list){
 }
 function start(list,mode){
   /* a new writing test moves on to the next task if this one was already tried */
-  if(mode==='mock'&&list.includes('W')&&(D.ans.letter||D.self))setTask((D.wt+1)%5);
+  if(mode==='mock'&&list.includes('W')&&(D.ans.letter||D.self))setTask((D.wt+1)%$('wsel').options.length);
   if(mode==='mock'&&list.includes('S')){if(D.spoke){D.st=(D.st+1)%5; drawSets()} D.spoke=1}
   clearAnswers(list); stopAudio();
   D.run={list,mode,i:0,pg:{}}; enter(); show('test');
