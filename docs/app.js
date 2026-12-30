@@ -38,6 +38,7 @@ function start(list,mode){
   /* a new writing test moves on to the next task if this one was already tried */
   if(mode==='mock'&&list.includes('W')&&(D.ans.letter||D.self))setTask((D.wt+1)%$('wsel').options.length);
   if(mode==='mock'&&list.includes('S')){if(D.spoke){D.st=(D.st+1)%5; drawSets()} D.spoke=1}
+  if(mode==='mock'&&list.includes('L')){if(D.heard)newL(((D.lt||0)+1)%LT.length); D.heard=1}
   if(mode==='mock'&&list.includes('R')){if(D.read)newR(((D.rt||0)+1)%RT.length); D.read=1}
   clearAnswers(list); stopAudio();
   D.run={list,mode,i:0,pg:{}}; enter(); show('test');
@@ -99,7 +100,7 @@ function drawSets(){
   document.querySelectorAll('.profname').forEach(e=>e.textContent='OET '+PROFS[D.prof][0]);
   document.querySelectorAll('.role').forEach(e=>e.textContent=PROFS[D.prof][1]);
 }
-const DUR=[708,428,732];
+let DUR=[708,428,732];
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function render(){
   const r=D.run, on=!!r&&viewing==='test';
@@ -134,7 +135,7 @@ function render(){
   /* listening: time left = rest of the recordings plus 2 minutes to check */
   if(s==='audio')left=DUR.slice(r.track).reduce((x,y)=>x+y,0)-Math.floor($('a_'+AUDIO[r.track]).currentTime)+120;
   $('clock').textContent=left===null?'':fmt(Math.max(0,left))+' left';
-  $('wsel').value=D.wt; $('ssel').value=D.st; $('wsel').disabled=$('ssel').disabled=$('rsel').disabled=mock&&s!=='done';
+  $('wsel').value=D.wt; $('ssel').value=D.st; $('wsel').disabled=$('ssel').disabled=$('rsel').disabled=$('lsel').disabled=mock&&s!=='done';
   document.querySelectorAll('.wtask,.wm').forEach(e=>e.hidden=e.dataset.p!==D.prof||+e.dataset.t!==D.wt);
   $('finish').hidden=!mock||over;
 }
@@ -195,6 +196,26 @@ function setR(i){
 /* answers belong to one test, so changing test clears them */
 function newR(i){clearAnswers(['R']); if(D.run){D.run.pg={}; D.run.marked=false} setR(i)}
 
+/* ---- extra listening tests: swap pages, audio, scripts and the L part of the key ---- */
+const L1={pages:[...$('L').querySelectorAll('.page')].map(x=>[...x.children].filter(c=>c.tagName!=='H2'&&c.tagName!=='AUDIO').map(c=>c.outerHTML).join('')),
+  key:Object.fromEntries(Object.entries(KEY).filter(e=>e[0][0]==='L')),scripts:$('afterL').innerHTML,dur:DUR.slice()};
+const LT=['reflux and asthma'].concat(LSETS.map(t=>t.topic));
+LT.forEach((t,i)=>$('lsel').add(new Option('Test '+(i+1)+': '+t,i)));
+function setL(i){
+  D.lt=LSETS[i-1]?i:0;
+  const t=D.lt?LSETS[D.lt-1]:L1;
+  stopAudio(); DUR=t.dur;
+  $('L').querySelectorAll('.page').forEach((x,n)=>{
+    [...x.children].forEach(c=>{if(c.tagName!=='H2'&&c.tagName!=='AUDIO')c.remove()});
+    x.insertAdjacentHTML('beforeend',t.pages[n]);
+    const a=x.querySelector('audio'), src=D.lt?'L'+(D.lt+1)+'_'+'ABC'[n]+'.mp3':AUDIO[n]+'.mp3'; if(a.getAttribute('src')!==src)a.setAttribute('src',src);
+  });
+  $('afterL').innerHTML=t.scripts;
+  Object.keys(KEY).filter(k=>k[0]==='L').forEach(k=>delete KEY[k]); Object.assign(KEY,t.key);
+  $('lsel').value=D.lt; $('pagerL').dataset.h=''; flags(); drawFlags(); restore(); save();
+}
+function newL(i){clearAnswers(['L']); if(D.run){D.run.pg={}; D.run.marked=false; D.run.pos=0} setL(i)}
+
 /* ---- marking of L and R ---- */
 const norm=s=>s.toLowerCase().replace(/[.,;]+$/,'').replace(/\s+/g,' ').trim();
 function mark(p,practice){
@@ -213,7 +234,7 @@ function mark(p,practice){
 
 /* ---- answers ---- */
 function restore(){
-  document.querySelectorAll('#test input[type=text],#test select:not(#wsel):not(#ssel):not(#rsel),#letter').forEach(e=>e.value=D.ans[e.id]||'');
+  document.querySelectorAll('#test input[type=text],#test select:not(#wsel):not(#ssel):not(#rsel):not(#lsel),#letter').forEach(e=>e.value=D.ans[e.id]||'');
   document.querySelectorAll('#test input[type=radio]').forEach(e=>e.checked=D.ans[e.name]===e.value);
   document.querySelectorAll('#feedback select,#fText').forEach(e=>e.value=D.ans[e.id]||'');
   wc();
@@ -222,6 +243,7 @@ const words=()=>($('letter').value.trim().match(/\S+/g)||[]).length;
 function wc(){$('wc').textContent=words()+' words'}
 addEventListener('input',e=>{const x=e.target; if(x.id==='wsel'){setTask(+x.value); render(); return}
   if(x.id==='rsel'){newR(+x.value); render(); return}
+  if(x.id==='lsel'){newL(+x.value); render(); return}
   if(x.id==='ssel'){D.st=+x.value; D.talk={}; drawSets(); save(); render(); return}
   if(x.type==='file'||(!x.id&&!x.name))return; D.ans[x.type==='radio'?x.name:x.id]=x.value; save(); if(x.id==='letter')wc(); render()});
 
@@ -388,7 +410,7 @@ async function send(b){
 $('selfdone').onclick=()=>{D.self=1; save(); render()};
 /* the self-contained timer buttons from practice pages */
 document.querySelectorAll('.timer').forEach(e=>e.parentElement.remove());
-addSets(); drawSets(); setR(D.rt||0); flags(); drawFlags(); restore(); drawTalk(); showResult(); mics(); show(D.run&&!['done'].includes(D.run.stage)&&D.run.mode==='mock'?'test':'home');
+addSets(); drawSets(); setR(D.rt||0); setL(D.lt||0); flags(); drawFlags(); restore(); drawTalk(); showResult(); mics(); show(D.run&&!['done'].includes(D.run.stage)&&D.run.mode==='mock'?'test':'home');
 /* GitHub Pages has no server, so hide what needs one */
 document.body.classList.add('static');
 

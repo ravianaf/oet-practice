@@ -49,6 +49,7 @@
 <p>Each sub-test is scored from 0 to 500. Grade B starts at 350.</p><p><button data-go="guide">Full exam pattern, marks and marking &rarr;</button></p><h3>My results</h3><div id="hist"></div></section>
 <section id="module" hidden><button data-go="modules">&larr; All modules</button><h2 id="mName"></h2><p id="mAbout"></p><div class="cards"><button class="card feature" id="mMock"><b>Module mock test (timed)</b><span>Exam conditions</span></button><button class="card" id="mPractice"><b>Practice (untimed)</b><span>Replay audio and take your time</span></button></div></section>
 <section id="test" hidden><p class="box staticnote">Writing and Speaking are self-practice on this free site. Listening and Reading are marked automatically.</p><div id="status" class="box" hidden></div><div id="L">
+<p class="rpick"><label for="lsel"><b>Listening test</b></label> <select id="lsel"></select></p>
 <div class="page" data-page="A"><h2 class="band">Listening sub-test &ndash; Part A</h2><audio controls preload="metadata" id="a_Listening_Part_A" src="Listening_Part_A.mp3"></audio><h3>Questions 1–12</h3><p>You hear a doctor talking to Mr Aaron Blake. Complete the notes with the words you hear.</p><p><strong>Presenting problem</strong></p>
 <ul><li>burning feeling behind the (1) <input type="text" id="L1" aria-label="Question 1" autocomplete="off" spellcheck="false"><span class="mark" id="mL1"></span></li><li>duration: about (2) <input type="text" id="L2" aria-label="Question 2" autocomplete="off" spellcheck="false"><span class="mark" id="mL2"></span></li><li>worst at night; sometimes wakes with a (3) <input type="text" id="L3" aria-label="Question 3" autocomplete="off" spellcheck="false"><span class="mark" id="mL3"></span> in mouth</li></ul>
 <p><strong>Triggers</strong></p>
@@ -352,5 +353,5 @@
 <p><button class="primary" id="gsend">Mark my letter (1 credit)</button></p><div id="gout" aria-live="polite"></div></section>
 </main>
 <dialog id="begin" aria-labelledby="bTitle"><h2 id="bTitle"></h2><ul id="bRules"></ul><p><button class="primary" id="bGo">Begin Test</button> <button id="bNo">Cancel</button></p></dialog>
-<script src="key.js"></script><script src="rsets.js"></script>
+<script src="key.js"></script><script src="rsets.js"></script><script src="lsets.js"></script>
 <script src="sets.js"></script><script src="app.js"></script><script src="config.js"></script><script src="auth.js"></script><script src="grade.js"></script></body></html>
