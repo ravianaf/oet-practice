@@ -73,14 +73,15 @@ function play(){
 }
 function stopAudio(){AUDIO.forEach(f=>{const a=$('a_'+f);a.onended=a.ontimeupdate=null;a.pause();a.currentTime=0})}
 /* profession, writing task and speaking set */
-D.prof=D.prof||(D.goal==='oet-nur'?'nur':'med'); D.wt=D.wt||0; D.st=D.st||0; D.letters=D.letters||{};
+const PROFS=Object.assign({med:['Medicine','doctor'],nur:['Nursing','nurse']},SETS.P);
+D.prof=D.prof||(D.goal||'').slice(4); if(!PROFS[D.prof])D.prof='med'; D.wt=D.wt||0; D.st=D.st||0; D.letters=D.letters||{};
 const keepLetter=()=>{D.letters[D.prof+D.wt]=D.ans.letter||''};
 const loadLetter=()=>{D.ans.letter=D.letters[D.prof+D.wt]||''; delete D.self; $('model').hidden=true; save(); restore()};
 function setTask(n){keepLetter(); D.wt=n; loadLetter()}
 function setProf(p){if(p!==D.prof){keepLetter(); D.prof=p; D.wt=0; D.st=0; D.talk={}; loadLetter()} D.goal='oet-'+p; drawSets(); save()}
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function addSets(){
-  ['med','nur'].forEach(p=>SETS.W[p].forEach((w,i)=>{
+  Object.keys(SETS.W).forEach(p=>SETS.W[p].forEach((w,i)=>{
     const n=i+(p==='med'?3:0);
     [['.wtask',w.task,'wtask'],['.wm',w.model,'wm']].forEach(([sel,html,cls])=>{
       const all=document.querySelectorAll(sel), d=document.createElement('div'); d.className=cls; d.dataset.p=p; d.dataset.t=n; d.hidden=true; d.innerHTML=html; all[all.length-1].after(d)})}));
@@ -94,8 +95,8 @@ function drawSets(){
   const set=sp[D.st];
   ['s1','s2'].forEach((id,i)=>{const o=$(id).querySelector('.orig'), alt=$(id).querySelector('.alt'); o.hidden=!!set; alt.hidden=!set;
     if(set){const r=set[i]; alt.innerHTML=`<h3>Role play ${i+1}: ${esc(r.title)}</h3><p><strong>Candidate card.</strong> ${esc(r.card)}</p><p>Tasks:</p><ul>${r.tasks.map(t=>'<li>'+esc(t)+'.</li>').join('')}</ul><details class="partner"><summary>Partner card (open only if you are playing the patient or relative)</summary><p>${esc(r.partner)}</p></details>`}});
-  document.querySelectorAll('.profname').forEach(e=>e.textContent=med?'OET Medicine':'OET Nursing');
-  document.querySelectorAll('.role').forEach(e=>e.textContent=med?'doctor':'nurse');
+  document.querySelectorAll('.profname').forEach(e=>e.textContent='OET '+PROFS[D.prof][0]);
+  document.querySelectorAll('.role').forEach(e=>e.textContent=PROFS[D.prof][1]);
 }
 const DUR=[708,428,732];
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -332,7 +333,7 @@ addEventListener('click',e=>{
   if(d.say!==undefined)say(a);
   if(d.debrief!==undefined)debrief(a,b);
   if(d.again!==undefined){hush(); delete D.talk[a.dataset.card]; save(); drawTalk()}
-  if(d.goal){setProf(d.goal==='oet-nur'?'nur':'med'); show('modules')}
+  if(d.goal){setProf(d.goal.slice(4)); show('modules')}
   if(d.ielts){location.href='ielts.html#'+d.ielts; return}
   if(d.go)show(d.go);
   if(d.mod)openModule(d.mod);

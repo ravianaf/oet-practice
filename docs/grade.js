@@ -13,7 +13,7 @@
   tasks.forEach((t,i)=>{
     const p=t.dataset.p||'med', n=+t.dataset.t||0; nth[p]=(nth[p]||0)+1;
     const titles=(p==='med'?['Referral to a gastroenterologist','Referral to a dietitian','Discharge letter to a GP']:[]).concat(SETS.W[p].map(w=>w.title));
-    sel.add(new Option((p==='med'?'Medicine: ':'Nursing: ')+titles[n],i));
+    sel.add(new Option(({med:'Medicine',nur:'Nursing'}[p]||SETS.P[p][0])+': '+titles[n],i));
   });
   sel.add(new Option('My own task (paste it)','own'));
   sel.onchange=()=>q('gownBox').hidden=sel.value!=='own';
