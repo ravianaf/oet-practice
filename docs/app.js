@@ -12,7 +12,7 @@ function show(v){
   if((v==='modules'||v==='module')&&!D.goal)v='home';
   if(v==='test'&&!D.run)v='modules';
   if(v!=='test')hush(); viewing=v; menu(false);
-  ['home','modules','module','test','guide','feedback'].forEach(s=>$(s).hidden=s!==v);
+  ['home','modules','module','test','guide','feedback','grade'].forEach(s=>$(s).hidden=s!==v);
   document.querySelectorAll('nav [data-go]').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   document.body.classList.toggle('exam',v==='test');
   if(v==='modules')history_();

@@ -2,7 +2,7 @@
 /* Home page is public. Choosing a test asks for sign-in. */
 (()=>{
   const c=window.AUTH||{}; if(!c.url||!c.key)return;
-  const SEL='[data-goal],[data-pick],[data-mod],[data-mock],[data-go="modules"],[data-go="module"],[data-go="test"]';
+  const SEL='[data-goal],[data-pick],[data-mod],[data-mock],[data-go="modules"],[data-go="module"],[data-go="test"],[data-go="grade"]';
   let sb=null, session=null, ready=false;
   const gate=document.createElement('div'); gate.id='gate'; gate.hidden=true;
   gate.innerHTML='<div class="box"><h2>Sign in or sign up</h2><p id="gMsg">Loading...</p><p><button class="primary" id="gBtn" hidden>Continue with Google</button></p><p class="small">We receive your name and email address. <a href="privacy.html">Privacy Policy</a></p><p><button id="gClose">Close</button></p></div>';
@@ -33,7 +33,7 @@
   const js=document.createElement('script'); js.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
   js.onerror=()=>{msg('Sign-in could not load. Check your connection and refresh.')};
   js.onload=async()=>{
-    sb=window.supabase.createClient(c.url,c.key); ready=true;
+    sb=window.supabase.createClient(c.url,c.key); window.sb=sb; ready=true;
     el('gBtn').onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}); if(error)msg('Sign-in failed. Please try again.')};
     sb.auth.onAuthStateChange((_,s)=>apply(s));
     apply((await sb.auth.getSession()).data.session);
