@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IELTS Writing and Speaking practice</title><link rel="stylesheet" href="app.css">
+<style>main{max-width:760px;margin:0 auto;padding:12px}textarea,select{width:100%;box-sizing:border-box;font:inherit}.box2{background:#fff;border:1px solid #c6ccd6;border-radius:8px;padding:12px;overflow-x:auto}.box2 table{border-collapse:collapse;width:100%}.box2 td,.box2 th{border:1px solid #c6ccd6;padding:4px}svg{width:100%;height:auto;font:12px sans-serif}#clock{font-weight:700}</style></head>
+<body><main>
+<p><a href="./">&larr; Home</a></p>
+<h1>IELTS practice: <span id="ver"></span></h1>
+<p><a href="#academic">Academic</a> &middot; <a href="#general">General Training</a></p>
+<p class="small">Original practice tasks. Not affiliated with IELTS. No automatic marking and no model answers yet.</p>
+<p><label><b>Section</b> <select id="mod"><option value="t1">Writing Task 1</option><option value="t2">Writing Task 2</option><option value="sp">Speaking</option></select></label></p>
+<p><label><b>Set</b> <select id="set"></select></label></p>
+<div id="task" class="box2"></div>
+<p><button class="primary" id="start">Start timer</button> <span id="clock" aria-live="polite"></span></p>
+<div id="write"><textarea id="ans" rows="16" placeholder="Type your answer here"></textarea><p id="count">0 words</p></div>
+<details><summary>How it is marked</summary><div id="marks"></div></details>
+</main>
+<script src="ielts-data.js"></script><script src="config.js"></script><script src="ielts.js"></script></body></html>
