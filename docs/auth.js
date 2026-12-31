@@ -5,7 +5,7 @@
   const SEL='[data-goal],[data-pick],[data-mod],[data-mock],[data-go="modules"],[data-go="module"],[data-go="test"],[data-go="grade"],[data-ielts]';
   let sb=null, session=null, ready=false;
   const gate=document.createElement('div'); gate.id='gate'; gate.hidden=true;
-  gate.innerHTML='<div class="box"><h2>Sign in or sign up</h2><p id="gMsg">Loading...</p><p><button class="primary" id="gBtn" hidden>Continue with Google</button></p><p class="small">We receive your name and email address. <a href="privacy.html">Privacy Policy</a></p><p><button id="gClose">Close</button></p></div>';
+  gate.innerHTML='<div class="box"><h2>Sign in or sign up</h2><p id="gMsg">Loading...</p><p><button class="primary" id="gBtn" hidden>Continue with Google</button></p><p class="small">We save your name, email address, test scores and feedback. <a href="privacy.html">Privacy Policy</a></p><p><button id="gClose">Close</button></p></div>';
   document.body.append(gate);
   const el=i=>gate.querySelector('#'+i), msg=t=>el('gMsg').textContent=t;
   const pend=v=>{try{if(v===undefined)return sessionStorage.getItem('pend'); v?sessionStorage.setItem('pend',v):sessionStorage.removeItem('pend')}catch(e){return null}};

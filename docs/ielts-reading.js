@@ -39,7 +39,8 @@ function mark(){
     const k=++n, right=g.type==='mc'?it[2]:it[1], ok=right.split('|').some(x=>norm(x)===norm(a[k])); if(ok)got++;
     const m=q('m'+k); m.textContent=ok?'✓ Correct':'✗ Answer: '+right.split('|')[0]; m.className='res '+(ok?'ok':'no');
   })));
-  const b=band(got); q('score').textContent=`Score: ${got} / 40. Approximate band: ${b?b[1]:'below 4'}.`;
+  const b=band(got); if(window.sb)window.sb.from('results').insert({test:'IELTS '+(GT?'General':'Academic')+' Reading '+(S.t+1),score:got,total:40}).then(()=>{},()=>{});
+  q('score').textContent=`Score: ${got} / 40. Approximate band: ${b?b[1]:'below 4'}.`;
 }
 function stop(){clearInterval(timer); timer=null; q('clock').textContent=''; q('go').hidden=false}
 q('go').onclick=()=>{const end=Date.now()+3600000; q('go').hidden=true; const tick=()=>{const l=Math.max(0,Math.round((end-Date.now())/1000)); q('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0'); if(!l){stop(); q('clock').textContent='Time is up'; mark()}}; timer=setInterval(tick,500); tick()};
@@ -55,7 +56,7 @@ const c=window.AUTH||{};
 if(c.url&&c.key){
   document.querySelector('main').hidden=true;
   const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-  s.onload=async()=>{const {data}=await window.supabase.createClient(c.url,c.key).auth.getSession(); if(data.session)document.querySelector('main').hidden=false; else location.replace('./')};
+  s.onload=async()=>{window.sb=window.supabase.createClient(c.url,c.key); const {data}=await window.sb.auth.getSession(); if(data.session)document.querySelector('main').hidden=false; else location.replace('./')};
   s.onerror=()=>{document.body.textContent='Sign-in could not load. Check your connection and refresh.'};
   document.head.append(s);
 }

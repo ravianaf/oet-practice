@@ -227,6 +227,7 @@ function mark(p,practice){
   }
   D['score'+p]=n; D.hist.push({d:new Date().toLocaleDateString(),m:p,mode:D.run.mode,s:n});
   $('score'+p).textContent='Score: '+n+' / 42';
+  if(window.sb)window.sb.from('results').insert({test:'OET '+(p==='L'?'Listening ':'Reading ')+((p==='L'?D.lt:D.rt)+1||1),score:n,total:42}).then(()=>{},()=>{});
   if(practice)D.run.marked=true;
   /* in a timed mock, marks stay hidden until the whole test ends */
   save(); render();
@@ -404,8 +405,8 @@ async function send(b){
   const o={subtest:$('fSub').value,difficulty:$('fDiff').value,useful:$('fUse').value,comment:$('fText').value.trim()};
   if(!o.useful&&!o.comment){$('fMsg').textContent='Add a rating or a comment first.';return}
   b.disabled=true;
-  try{const r=await fetch('api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}); if(!r.ok)throw 0; $('fMsg').textContent='Thank you. Your feedback was sent.'}
-  catch(e){b.disabled=false; $('fMsg').textContent='Sending is not available here. Copy the text below and send it to the person who shared this site.'; const c=$('fCopy'); c.hidden=false; c.value=Object.entries(o).map(x=>x.join(': ')).join('\n')}
+  try{const {error}=await window.sb.from('feedback').insert(o); if(error)throw error; $('fMsg').textContent='Thank you. Your feedback was sent.'}
+  catch(e){b.disabled=false; $('fMsg').textContent='Could not send. Sign in from the home page and try again, or copy the text below and send it to the person who shared this site.'; const c=$('fCopy'); c.hidden=false; c.value=Object.entries(o).map(x=>x.join(': ')).join('\n')}
 }
 $('selfdone').onclick=()=>{D.self=1; save(); render()};
 /* the self-contained timer buttons from practice pages */

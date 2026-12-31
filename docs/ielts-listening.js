@@ -38,7 +38,8 @@ function mark(){
     const m=q('m'+k); m.textContent=ok?'✓ Correct':'✗ Answer: '+right.split('|')[0]; m.className='res '+(ok?'ok':'no');
   }));
   document.querySelectorAll('details.tr').forEach(d=>d.hidden=false);
-  const b=band(got); q('score').textContent=`Score: ${got} / 40. Approximate band: ${b?b[1]:'below 4'}.`;
+  const b=band(got); if(window.sb)window.sb.from('results').insert({test:'IELTS Listening '+(S.t+1),score:got,total:40}).then(()=>{},()=>{});
+  q('score').textContent=`Score: ${got} / 40. Approximate band: ${b?b[1]:'below 4'}.`;
 }
 T.forEach((t,i)=>q('rt').add(new Option('Test '+(i+1),i))); q('rt').value=S.t;
 q('rt').onchange=()=>{S.t=+q('rt').value; save(); q('au').removeAttribute('src'); render()};
@@ -52,7 +53,7 @@ const c=window.AUTH||{};
 if(c.url&&c.key){
   document.querySelector('main').hidden=true;
   const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-  s.onload=async()=>{const {data}=await window.supabase.createClient(c.url,c.key).auth.getSession(); if(data.session)document.querySelector('main').hidden=false; else location.replace('./')};
+  s.onload=async()=>{window.sb=window.supabase.createClient(c.url,c.key); const {data}=await window.sb.auth.getSession(); if(data.session)document.querySelector('main').hidden=false; else location.replace('./')};
   s.onerror=()=>{document.body.textContent='Sign-in could not load. Check your connection and refresh.'};
   document.head.append(s);
 }
