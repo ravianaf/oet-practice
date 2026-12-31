@@ -2,7 +2,7 @@
 /* Home page is public. Choosing a test asks for sign-in. */
 (()=>{
   const c=window.AUTH||{}; if(!c.url||!c.key)return;
-  const SEL='[data-goal],[data-pick],[data-mod],[data-mock],[data-go="modules"],[data-go="module"],[data-go="test"],[data-go="grade"],[data-ielts]';
+  const SEL='[data-goal],[data-pick],[data-mod],[data-mock],[data-go="modules"],[data-go="module"],[data-go="test"],[data-go="grade"],[data-go="guide"],[data-go="feedback"],#menuBtn,[data-ielts]';
   let sb=null, session=null, ready=false;
   const gate=document.createElement('div'); gate.id='gate'; gate.hidden=true;
   gate.innerHTML='<div class="box"><h2>Sign in or sign up</h2><p id="gMsg">Loading...</p><p><button class="primary" id="gBtn" hidden>Continue with Google</button></p><p class="small">We save your name, email address, chosen exam, test scores and feedback. <a href="privacy.html">Privacy Policy</a></p><p><button id="gClose">Close</button></p></div>';
@@ -81,14 +81,15 @@
   const ask=()=>{gate.hidden=false; if(ready){msg('New here? The same button creates your account.'); el('gBtn').hidden=false}};
   addEventListener('click',e=>{
     const b=e.target.closest&&e.target.closest(SEL); if(!b)return;
-    if(session){if(!exam||!allowed(b)||expired()){e.stopPropagation(); e.preventDefault(); if(exam&&expired())end.hidden=false} return}
+    if(session){if(b.matches('#menuBtn,[data-go="feedback"]'))return; if(!exam||!allowed(b)||expired()){e.stopPropagation(); e.preventDefault(); if(exam&&expired())end.hidden=false} return}
     e.stopPropagation(); e.preventDefault();
     const a=[...b.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${x.value}"]`).join('');
     pend(a); ask();
   },true);
+  const si=document.getElementById('signin'); si.onclick=ask;
   el('gClose').onclick=()=>{gate.hidden=true; pend(null)};
   const apply=s=>{
-    session=s;
+    session=s; si.hidden=!!s;
     let out=document.getElementById('signout');
     exam=((s&&s.user&&s.user.user_metadata)||{}).exam||''; if(!EXAMS[exam])exam='';
     until=s?window.accessUntil(s):0;
@@ -101,7 +102,7 @@
       const p=pend(); if(p){pend(null); const b=exam&&!expired()&&document.querySelector(p); if(b&&allowed(b))b.click()}
     }else{
       if(out)out.remove();
-      if(!['home','guide','feedback'].includes(viewing))show('home');
+      if(viewing!=='home')show('home');
     }
   };
   const js=document.createElement('script'); js.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
