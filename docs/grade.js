@@ -5,7 +5,7 @@
   const q=i=>document.getElementById(i);
   document.querySelectorAll('button[disabled]').forEach(b=>{
     if(!/essay/i.test(b.textContent))return;
-    b.disabled=false; b.dataset.go='grade';
+    b.hidden=false; b.disabled=false; b.dataset.go='grade';
     b.innerHTML=b.classList.contains('card')?'<b>Essay grading &amp; correction</b><span>Get your essay evaluated &middot; 1 credit</span>':'Get your essay evaluated';
   });
   const tasks=[...document.querySelectorAll('.wtask')], sel=q('gtask');

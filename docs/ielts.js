@@ -16,6 +16,12 @@ function chart(c){
     else d.forEach((v,i)=>{const bw=step*.36, x=L+step*i+step*.14+k*bw; s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${v/max*h}" fill="${cols[k]}"/><text x="${x+bw/2}" y="${y(v)-4}" text-anchor="middle">${v}</text>`})});
   return `<p>${c.unit} &mdash; ${names.map((n,k)=>`<span style="color:${cols[k]}">&#9632; ${n}</span>`).join(' &nbsp; ')}</p>`+s+'</svg>';
 }
+/* the model answer unlocks after 50 words of the student's own */
+function model(){
+  const m=q('mod').value, t=m==='sp'?'':((window.IM||{})[(gen()?'gt':'ac')+m[1]]||[])[+q('set').value];
+  const on=!!t&&q('ans').value.trim().split(/\s+/).filter(Boolean).length>=50;
+  q('model').hidden=!on; if(!on)q('model').open=false; q('mtext').innerHTML=t?t.split('\n\n').map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join(''):'';
+}
 const list=()=>{const m=q('mod').value; return m==='sp'?D.speaking:D[(gen()?'gt':'ac')+m[1]]};
 function draw(){
   stop();
@@ -40,13 +46,13 @@ function run(secs,label,then){
   clearInterval(timer); timer=setInterval(tick,500); tick();
 }
 q('start').onclick=()=>{const m=q('mod').value; if(m==='sp')run(60,'Prepare',()=>run(120,'Speak')); else run(m==='t1'?1200:2400,'Time left')};
-q('ans').oninput=()=>{saved[id()]=q('ans').value; try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){} count()};
+q('ans').oninput=()=>{saved[id()]=q('ans').value; try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){} count(); model()};
 function start(){
   q('ver').textContent=gen()?'General Training':'Academic';
   q('set').innerHTML=[1,2,3,4,5].map(n=>`<option value="${n-1}">Set ${n}</option>`).join(''); draw();
 }
-q('mod').onchange=()=>{q('set').value=0; draw()}; q('set').onchange=draw; addEventListener('hashchange',start);
-start();
+q('mod').onchange=()=>{q('set').value=0; draw(); model()}; q('set').onchange=()=>{draw(); model()}; addEventListener('hashchange',()=>{start(); model()});
+start(); model();
 /* signed-out visitors go to the home page to sign in */
 const c=window.AUTH||{};
 if(c.url&&c.key){
