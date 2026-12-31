@@ -389,7 +389,7 @@ addEventListener('click',e=>{
   if(d.debrief!==undefined)debrief(a,b);
   if(d.again!==undefined){hush(); delete D.talk[a.dataset.card]; save(); drawTalk()}
   if(d.goal){setProf(d.goal.slice(4)); show('modules')}
-  if(d.ielts){location.href=d.ielts==='academic-r'?'ielts-reading.html':'ielts.html#'+d.ielts; return}
+  if(d.ielts){location.href=d.ielts==='academic-r'?'ielts-reading.html':d.ielts==='listening'?'ielts-listening.html':'ielts.html#'+d.ielts; return}
   if(d.go)show(d.go);
   if(d.mod)openModule(d.mod);
   if(d.mock)ask('Full mock test',RULES.F.concat('Your earlier answers will be cleared.'),()=>start(['L','R','W','S'],'mock'));
