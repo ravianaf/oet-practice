@@ -15,21 +15,21 @@
   let exam='';
   const wel=document.createElement('div'); wel.id='welcome'; wel.hidden=true;
   wel.innerHTML=`<div class="box"><h2>Welcome. Choose your exam</h2>
-  <table><tr><th>Plan</th><th>Price</th></tr><tr><td><b>Your first week</b><br>All modules of your exam</td><td><s>USD 5</s><br><b>Free</b></td></tr><tr><td><b>Weekly package, after week one</b><br>All modules and 4 essay reviews</td><td><b>USD 5</b> per week</td></tr><tr><td><b>Single essay review</b></td><td><b>USD 1.25</b></td></tr></table>
+  <table><tr><th>Plan</th><th>Price</th></tr><tr><td><b>Your first week</b><br>All modules of your exam, in return for your feedback</td><td><s>USD 5</s><br><b>Free</b></td></tr><tr><td><b>Weekly package, after week one</b><br>All modules and 4 essay reviews</td><td><b>USD 5</b> per week</td></tr><tr><td><b>Single essay review</b></td><td><b>USD 1.25</b></td></tr></table>
   <p class="small">Essay reviews are not open yet. Nothing to pay today, no card details, and nothing renews automatically.</p>
   <div id="wPick"><p><label for="wExam"><b>Your exam</b></label> <select id="wExam"><option value="">Select one</option>${Object.entries(EXAMS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></p>
-  <p class="small">Your account opens this one exam only. To change it later, email <a href="mailto:${MAIL}">${MAIL}</a>.</p><p><button class="primary" id="wNext" disabled>Continue</button></p></div>
+  <p class="small">Your account opens this one exam only. To change it later, email <a href="mailto:${MAIL}">${MAIL}</a>.</p><p><label><input type="checkbox" id="wAgree" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px">I will give feedback during my free week.</label></p><p><button class="primary" id="wNext" disabled>Continue</button></p></div>
   <div id="wSure" hidden><p>Open <b id="wName"></b> only? You cannot change this yourself.</p><p><button class="primary" id="wYes">Yes, open my exam</button> <button id="wBack">Go back</button></p></div>
   <p id="wMsg" role="alert"></p><p><a href="privacy.html">Privacy Policy</a> &middot; <button id="wOut">Sign out</button></p></div>`;
   document.body.append(wel);
   const w=i=>wel.querySelector('#'+i), step=sure=>{w('wPick').hidden=sure; w('wSure').hidden=!sure; w('wMsg').textContent=''};
-  w('wExam').onchange=()=>{w('wNext').disabled=!w('wExam').value};
+  w('wExam').onchange=w('wAgree').onchange=()=>{w('wNext').disabled=!(w('wExam').value&&w('wAgree').checked)};
   w('wNext').onclick=()=>{w('wName').textContent=EXAMS[w('wExam').value]; step(true)};
   w('wBack').onclick=()=>step(false);
   w('wOut').onclick=()=>sb.auth.signOut();
   w('wYes').onclick=async()=>{
     w('wYes').disabled=true;
-    const {error}=await sb.auth.updateUser({data:{exam:w('wExam').value}});
+    const {error}=await sb.auth.updateUser({data:{exam:w('wExam').value,feedback_agreed:true}});
     w('wYes').disabled=false;
     if(error)w('wMsg').textContent='Could not save your choice. Please try again.';
   };
@@ -66,7 +66,7 @@
     let note=document.getElementById('myexam');
     if(!note){note=document.createElement('p'); note.id='myexam'; note.className='box'; document.querySelector('#home .cards').before(note)}
     note.hidden=!exam;
-    note.innerHTML=exam?`Your exam: <b>${EXAMS[exam]}</b>. Access until <b>${new Date(until).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</b>. To change your exam, email <a href="mailto:${MAIL}">${MAIL}</a>.`:'';
+    note.innerHTML=exam?`Your exam: <b>${EXAMS[exam]}</b>. Access until <b>${new Date(until).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</b>. To change your exam, email <a href="mailto:${MAIL}">${MAIL}</a>.<br>You agreed to give feedback. <button data-go="feedback">Give feedback</button>`:'';
     if(exam.startsWith('oet-'))setProf(exam.slice(4));
   };
   const pend=v=>{try{if(v===undefined)return sessionStorage.getItem('pend'); v?sessionStorage.setItem('pend',v):sessionStorage.removeItem('pend')}catch(e){return null}};
@@ -86,7 +86,7 @@
     until=s?window.accessUntil(s):0;
     restrict();
     end.hidden=!(s&&exam&&expired()); if(s)end.querySelector('#rMail').href=`mailto:${MAIL}?subject=Renew my membership&body=My sign-in email is ${encodeURIComponent(s.user.email||'')}`;
-    wel.hidden=!s||!!exam; if(!s){step(false); w('wExam').value=''; w('wNext').disabled=true}
+    wel.hidden=!s||!!exam; if(!s){step(false); w('wExam').value=''; w('wAgree').checked=false; w('wNext').disabled=true}
     if(s){
       gate.hidden=true;
       if(!out){out=document.createElement('button'); out.id='signout'; out.textContent='Sign out'; out.onclick=()=>sb.auth.signOut(); document.querySelector('main').append(out)}
