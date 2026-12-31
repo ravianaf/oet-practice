@@ -3,6 +3,14 @@
 /* grade: set true only after supabase/setup.sql and the grade function are in place. */
 window.AUTH={url:'https://bsczojhtsgefvuviugmu.supabase.co',key:'sb_publishable_JXNyVCtDPKurKuXoVevyBg_RaKrDgq2',grade:false};
 
+/* First week free, counted from the first sign-in (not earlier than launch day). A paid week is set by the owner
+   in app_metadata.paid_until, which a signed-in user cannot edit. */
+window.accessUntil=session=>{
+  const u=session.user||{};
+  const free=Math.max(Date.parse(u.created_at)||Date.now(),Date.parse('2026-12-31T00:00:00+05:00'))+7*864e5;
+  return Math.max(free,Date.parse((u.app_metadata||{}).paid_until)||0);
+};
+
 /* One exam per account. guard() keeps the IELTS pages to the exam chosen on the welcome page. */
 window.guard=session=>{
   const exam=((session.user||{}).user_metadata||{}).exam||'';
@@ -13,7 +21,7 @@ window.guard=session=>{
     return exam===(gt?'ielts-general':'ielts-academic');
   };
   const here=()=>location.pathname.split('/').pop()+location.search+location.hash;
-  if(!ok(here())){location.replace('./'); return false}
+  if(Date.now()>window.accessUntil(session)||!ok(here())){location.replace('./'); return false}
   document.querySelectorAll('a[href^="ielts"]').forEach(a=>{
     const h=a.getAttribute('href');
     if(h.startsWith('ielts.html'))a.setAttribute('href','ielts.html#'+exam.slice(6));

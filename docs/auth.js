@@ -15,8 +15,8 @@
   let exam='';
   const wel=document.createElement('div'); wel.id='welcome'; wel.hidden=true;
   wel.innerHTML=`<div class="box"><h2>Welcome. Choose your exam</h2>
-  <table><tr><th>What you get</th><th>Price</th></tr><tr><td>All practice and timed mock tests for your exam</td><td><b>Free</b></td></tr><tr><td>Essay marking and correction<br><span class="small">Not open yet</span></td><td><b>USD 1.25</b> per essay</td></tr></table>
-  <p class="small">Nothing to pay today. We do not ask for card details and nothing renews automatically.</p>
+  <table><tr><th>Plan</th><th>Price</th></tr><tr><td><b>Your first week</b><br>All modules of your exam</td><td><s>USD 5</s><br><b>Free</b></td></tr><tr><td><b>Weekly package, after week one</b><br>All modules and 4 essay reviews</td><td><b>USD 5</b> per week</td></tr><tr><td><b>Single essay review</b></td><td><b>USD 1.25</b></td></tr></table>
+  <p class="small">Essay reviews are not open yet. Nothing to pay today, no card details, and nothing renews automatically.</p>
   <div id="wPick"><p><label for="wExam"><b>Your exam</b></label> <select id="wExam"><option value="">Select one</option>${Object.entries(EXAMS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></p>
   <p class="small">Your account opens this one exam only. To change it later, email <a href="mailto:${MAIL}">${MAIL}</a>.</p><p><button class="primary" id="wNext" disabled>Continue</button></p></div>
   <div id="wSure" hidden><p>Open <b id="wName"></b> only? You cannot change this yourself.</p><p><button class="primary" id="wYes">Yes, open my exam</button> <button id="wBack">Go back</button></p></div>
@@ -33,6 +33,19 @@
     w('wYes').disabled=false;
     if(error)w('wMsg').textContent='Could not save your choice. Please try again.';
   };
+
+  /* Renewal page, shown when the free or paid week has ended */
+  const end=document.createElement('div'); end.id='renew'; end.hidden=true;
+  end.innerHTML=`<div class="box"><h2>Your week has ended</h2>
+  <table><tr><th>Plan</th><th>Price</th></tr><tr><td><b>Weekly package</b><br>All modules of your exam and 4 essay reviews</td><td><b>USD 5</b></td></tr><tr><td><b>Single essay review</b></td><td><b>USD 1.25</b></td></tr></table>
+  <p class="small">Essay reviews are not open yet. Nothing renews automatically.</p>
+  <p><a id="rMail"><button class="primary">Renew my membership</button></a></p>
+  <p class="small">This opens an email to <a href="mailto:${MAIL}">${MAIL}</a>. We will reply with what happens next. Please do not send money before that.</p>
+  <p><a href="privacy.html">Privacy Policy</a> &middot; <button id="rOut">Sign out</button></p></div>`;
+  document.body.append(end);
+  end.querySelector('#rOut').onclick=()=>sb.auth.signOut();
+  let until=0;
+  const expired=()=>Date.now()>until;
 
   /* Which exam a button belongs to; 'ielts' means either IELTS version */
   const examOf=b=>{
@@ -53,14 +66,14 @@
     let note=document.getElementById('myexam');
     if(!note){note=document.createElement('p'); note.id='myexam'; note.className='box'; document.querySelector('#home .cards').before(note)}
     note.hidden=!exam;
-    note.innerHTML=exam?`Your exam: <b>${EXAMS[exam]}</b>. To change it, email <a href="mailto:${MAIL}">${MAIL}</a>.`:'';
+    note.innerHTML=exam?`Your exam: <b>${EXAMS[exam]}</b>. Access until <b>${new Date(until).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</b>. To change your exam, email <a href="mailto:${MAIL}">${MAIL}</a>.`:'';
     if(exam.startsWith('oet-'))setProf(exam.slice(4));
   };
   const pend=v=>{try{if(v===undefined)return sessionStorage.getItem('pend'); v?sessionStorage.setItem('pend',v):sessionStorage.removeItem('pend')}catch(e){return null}};
   const ask=()=>{gate.hidden=false; if(ready){msg('New here? The same button creates your account.'); el('gBtn').hidden=false}};
   addEventListener('click',e=>{
     const b=e.target.closest&&e.target.closest(SEL); if(!b)return;
-    if(session){if(!exam||!allowed(b)){e.stopPropagation(); e.preventDefault()} return}
+    if(session){if(!exam||!allowed(b)||expired()){e.stopPropagation(); e.preventDefault(); if(exam&&expired())end.hidden=false} return}
     e.stopPropagation(); e.preventDefault();
     const a=[...b.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${x.value}"]`).join('');
     pend(a); ask();
@@ -70,12 +83,14 @@
     session=s;
     let out=document.getElementById('signout');
     exam=((s&&s.user&&s.user.user_metadata)||{}).exam||''; if(!EXAMS[exam])exam='';
+    until=s?window.accessUntil(s):0;
     restrict();
+    end.hidden=!(s&&exam&&expired()); if(s)end.querySelector('#rMail').href=`mailto:${MAIL}?subject=Renew my membership&body=My sign-in email is ${encodeURIComponent(s.user.email||'')}`;
     wel.hidden=!s||!!exam; if(!s){step(false); w('wExam').value=''; w('wNext').disabled=true}
     if(s){
       gate.hidden=true;
       if(!out){out=document.createElement('button'); out.id='signout'; out.textContent='Sign out'; out.onclick=()=>sb.auth.signOut(); document.querySelector('main').append(out)}
-      const p=pend(); if(p){pend(null); const b=exam&&document.querySelector(p); if(b&&allowed(b))b.click()}
+      const p=pend(); if(p){pend(null); const b=exam&&!expired()&&document.querySelector(p); if(b&&allowed(b))b.click()}
     }else{
       if(out)out.remove();
       if(!['home','guide','feedback'].includes(viewing))show('home');
