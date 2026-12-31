@@ -4,6 +4,7 @@
   const c=window.AUTH||{}; if(!c.url||!c.key)return;
   const SEL='[data-goal],[data-pick],[data-mod],[data-mock],[data-go="modules"],[data-go="module"],[data-go="test"],[data-go="grade"],[data-go="guide"],[data-go="feedback"],#menuBtn,[data-ielts]';
   let sb=null, session=null, ready=false;
+  let resume=viewing==='test'; if(resume)show('home');
   const gate=document.createElement('div'); gate.id='gate'; gate.hidden=true;
   gate.innerHTML='<div class="box"><h2>Sign in or sign up</h2><p id="gMsg">Loading...</p><p><button class="primary" id="gBtn" hidden>Continue with Google</button></p><p class="small">We save your name, email address, chosen exam, test scores and feedback. <a href="privacy.html">Privacy Policy</a></p><p><button id="gClose">Close</button></p></div>';
   document.body.append(gate);
@@ -12,7 +13,7 @@
   /* Welcome page, shown until the account has chosen its one exam */
   const MAIL='doctorwordsmith2014@gmail.com';
   const EXAMS={'oet-med':'OET Medicine','oet-nur':'OET Nursing','oet-pha':'OET Pharmacy','oet-den':'OET Dentistry','oet-phy':'OET Physiotherapy','oet-die':'OET Dietetics','oet-occ':'OET Occupational Therapy','oet-spe':'OET Speech Pathology','oet-pod':'OET Podiatry','oet-opt':'OET Optometry','oet-rad':'OET Radiography','oet-vet':'OET Veterinary Science','ielts-academic':'IELTS Academic','ielts-general':'IELTS General Training'};
-  let exam='';
+  let exam='', tester=false;
   const wel=document.createElement('div'); wel.id='welcome'; wel.hidden=true;
   wel.innerHTML=`<div class="box"><h2>Welcome. Choose your exam</h2>
   <table><tr><th>Plan</th><th>Price</th></tr><tr><td><b>Your first week</b><br>All modules of your exam, in return for your feedback</td><td><s>USD 5</s><br><b>Free</b></td></tr><tr><td><b>Weekly package, after week one</b><br>All modules and 4 essay reviews</td><td><b>USD 5</b> per week</td></tr><tr><td><b>Single essay review</b></td><td><b>USD 1.25</b></td></tr></table>
@@ -55,7 +56,7 @@
     if(d.ielts)return d.ielts==='listening'?'ielts':'ielts-'+d.ielts.replace('-r','');
     return 'oet';
   };
-  const allowed=b=>{const x=examOf(b); return x===exam||exam.startsWith(x+'-')};
+  const allowed=b=>{if(tester)return true; const x=examOf(b); return x===exam||exam.startsWith(x+'-')};
   /* Show only the chosen exam on the home page and in the menu; show everything when signed out */
   const restrict=()=>{
     document.querySelectorAll('#home .card[data-goal],#home .card[data-ielts]').forEach(b=>b.hidden=!!exam&&!allowed(b));
@@ -81,7 +82,7 @@
   const ask=()=>{gate.hidden=false; if(ready){msg('New here? The same button creates your account.'); el('gBtn').hidden=false}};
   addEventListener('click',e=>{
     const b=e.target.closest&&e.target.closest(SEL); if(!b)return;
-    if(session){if(b.matches('#menuBtn,[data-go="feedback"]'))return; if(!exam||!allowed(b)||expired()){e.stopPropagation(); e.preventDefault(); if(exam&&expired())end.hidden=false} return}
+    if(session){if(b.matches('#menuBtn,[data-go="feedback"]'))return; if(!tester&&(!exam||!allowed(b)||expired())){e.stopPropagation(); e.preventDefault(); if(exam&&expired())end.hidden=false} return}
     e.stopPropagation(); e.preventDefault();
     const a=[...b.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${x.value}"]`).join('');
     pend(a); ask();
@@ -91,15 +92,17 @@
   const apply=s=>{
     session=s; si.hidden=!!s;
     let out=document.getElementById('signout');
-    exam=((s&&s.user&&s.user.user_metadata)||{}).exam||''; if(!EXAMS[exam])exam='';
+    tester=((s&&s.user&&s.user.app_metadata)||{}).tester===true; document.body.classList.toggle('tester',tester);
+    exam=tester?'':((s&&s.user&&s.user.user_metadata)||{}).exam||''; if(!EXAMS[exam])exam='';
     until=s?window.accessUntil(s):0;
     restrict();
     end.hidden=!(s&&exam&&expired()); if(s)end.querySelector('#rMail').href=`mailto:${MAIL}?subject=Renew my membership&body=My sign-in email is ${encodeURIComponent(s.user.email||'')}`;
-    wel.hidden=!s||!!exam; if(!s){step(false); w('wExam').value=''; w('wAgree').checked=false; w('wNext').disabled=true}
+    wel.hidden=!s||!!exam||tester; if(!s){step(false); w('wExam').value=''; w('wAgree').checked=false; w('wNext').disabled=true}
     if(s){
       gate.hidden=true;
+      if(resume&&(tester||!expired()&&exam==='oet-'+D.prof)){resume=false; show('test')}
       if(!out){out=document.createElement('button'); out.id='signout'; out.textContent='Sign out'; out.onclick=()=>sb.auth.signOut(); document.querySelector('main').append(out)}
-      const p=pend(); if(p){pend(null); const b=exam&&!expired()&&document.querySelector(p); if(b&&allowed(b))b.click()}
+      const p=pend(); if(p){pend(null); const b=(tester||exam&&!expired())&&document.querySelector(p); if(b&&allowed(b))b.click()}
     }else{
       if(out)out.remove();
       if(viewing!=='home')show('home');

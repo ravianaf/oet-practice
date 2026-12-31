@@ -39,3 +39,4 @@ body.signed #home .hero,body.signed #home .pickh,body.signed #home>.cards,body.s
 #start h1{font-size:1.6rem;margin:4px 0}#start .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#start .card{padding:16px 12px}#start .wide{grid-column:1/-1}
 #home>.cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#home>.cards .card{padding:12px}#home>.cards b{font-size:1rem}
 details.howto{margin:16px 0;padding:10px 16px}details.howto summary{cursor:pointer;font-weight:700}
+body.tester .guest,body:not(.signed):not(.tester) #navTest{display:none}
