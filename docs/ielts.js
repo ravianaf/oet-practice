@@ -58,7 +58,7 @@ const c=window.AUTH||{};
 if(c.url&&c.key){
   document.querySelector('main').hidden=true;
   const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-  s.onload=async()=>{const {data}=await window.supabase.createClient(c.url,c.key).auth.getSession(); if(data.session)document.querySelector('main').hidden=false; else location.replace('./')};
+  s.onload=async()=>{const {data}=await window.supabase.createClient(c.url,c.key).auth.getSession(); if(!data.session)location.replace('./'); else if(window.guard(data.session))document.querySelector('main').hidden=false};
   s.onerror=()=>{document.body.textContent='Sign-in could not load. Check your connection and refresh.'};
   document.head.append(s);
 }
