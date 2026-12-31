@@ -33,3 +33,9 @@ progress{width:60%;vertical-align:middle}#wsel{max-width:100%}
 
 #gate{position:fixed;inset:0;z-index:50;background:#e8eef7;display:flex;align-items:center;justify-content:center;padding:20px}#gate[hidden]{display:none}
 #welcome,#renew{position:fixed;inset:0;z-index:40;overflow:auto;background:#e8eef7;padding:16px}#welcome .box,#renew .box{background:#fff;max-width:520px;margin:auto}
+
+.go{background:#f2b84b;border-color:#f2b84b;color:#10233f;font-weight:700;width:100%;max-width:320px;padding:12px}
+body.signed #home .hero,body.signed #home .pickh,body.signed #home>.cards,body.signed .guest{display:none}
+#start h1{font-size:1.6rem;margin:4px 0}#start .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#start .card{padding:16px 12px}#start .wide{grid-column:1/-1}
+#home>.cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#home>.cards .card{padding:12px}#home>.cards b{font-size:1rem}
+details.howto{margin:16px 0;padding:10px 16px}details.howto summary{cursor:pointer;font-weight:700}

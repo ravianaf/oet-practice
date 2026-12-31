@@ -63,10 +63,18 @@
       const b=m.querySelector('[data-pick],[data-ielts="academic"],[data-ielts="general"]');
       m.hidden=!!exam&&!allowed(b); if(exam&&!m.hidden)m.open=true;
     });
+    document.body.classList.toggle('signed',!!exam);
+    const st=document.getElementById('start'); st.hidden=!exam;
+    const btn=(attr,name,sub,cls='')=>`<button class="card ${cls}" ${attr}><b>${name}</b><span>${sub}</span></button>`;
+    const p=exam.slice(4), v=exam.slice(6);
+    st.innerHTML=!exam?'':`<h1>${EXAMS[exam]}</h1><p>What would you like to practise?</p><div class="grid">`+(exam.startsWith('oet-')
+      ?btn(`data-pick="L" data-p="${p}"`,'Listening','42 questions')+btn(`data-pick="R" data-p="${p}"`,'Reading','60 minutes')+btn(`data-pick="W" data-p="${p}"`,'Writing','One letter')+btn(`data-pick="S" data-p="${p}"`,'Speaking','Two role plays')+btn(`data-pick="F" data-p="${p}"`,'Full mock test','Timed, about 2 hours 45 minutes','feature wide')
+      :btn('data-ielts="listening"','Listening','5 tests')+btn(`data-ielts="${v}-r"`,'Reading','5 tests')+btn(`data-ielts="${v}"`,'Writing and Speaking','5 sets','wide'))+'</div>';
+    const guide=document.querySelector('#home > p > [data-go="guide"]'); if(guide)guide.hidden=exam.startsWith('ielts-');
     let note=document.getElementById('myexam');
-    if(!note){note=document.createElement('p'); note.id='myexam'; note.className='box'; document.querySelector('#home .cards').before(note)}
+    if(!note){note=document.createElement('p'); note.id='myexam'; note.className='box small'; st.after(note)}
     note.hidden=!exam;
-    note.innerHTML=exam?`Your exam: <b>${EXAMS[exam]}</b>. Access until <b>${new Date(until).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</b>. To change your exam, email <a href="mailto:${MAIL}">${MAIL}</a>.<br>You agreed to give feedback. <button data-go="feedback">Give feedback</button>`:'';
+    note.innerHTML=exam?`Free or paid access until <b>${new Date(until).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</b>. To change your exam, email <a href="mailto:${MAIL}">${MAIL}</a>.<br>You agreed to give feedback. <button data-go="feedback">Give feedback</button>`:'';
     if(exam.startsWith('oet-'))setProf(exam.slice(4));
   };
   const pend=v=>{try{if(v===undefined)return sessionStorage.getItem('pend'); v?sessionStorage.setItem('pend',v):sessionStorage.removeItem('pend')}catch(e){return null}};
