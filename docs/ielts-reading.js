@@ -1,17 +1,18 @@
 'use strict';
 (()=>{
-const q=i=>document.getElementById(i), KEY='ielts-r';
+const q=i=>document.getElementById(i), GT=/v=general/.test(location.search), KEY=GT?'ielts-gr':'ielts-r', UNIT=GT?'Section':'Passage';
 let S={t:0,a:{}}; try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const T=window.IR; if(!T[S.t])S.t=0;
+const T=GT?window.IG:window.IR;
+if(GT){document.title='IELTS General Training Reading practice'; document.querySelector('h1').textContent='IELTS General Training Reading'; document.querySelector('h1+p').textContent='Original practice tests: 3 sections, 40 questions. The texts are shorter than in the real exam, so set yourself 45 minutes rather than 60. Not affiliated with IELTS.'; document.querySelector('main>p a').href='ielts.html#general'} if(!T[S.t])S.t=0;
 let page=0, timer=null;
 const ans=()=>S.a[S.t]||(S.a[S.t]={});
 function render(){
   let n=0; const marks=ans();
   q('body').innerHTML=T[S.t].map((p,pi)=>{
-    const letters=p.groups.some(g=>g.type==='match');
-    let h=`<section class="passage" data-p="${pi}"><div class="box2"><h2>Passage ${pi+1}: ${esc(p.title)}</h2>`+p.paras.map((x,i)=>`<p>${letters?'<b>'+'ABCDEF'[i]+'</b> ':''}${esc(x)}</p>`).join('')+'</div>';
+    const letters=p.groups.some(g=>g.type==='match'||g.type==='which');
+    let h=`<section class="passage" data-p="${pi}"><div class="box2"><h2>${UNIT} ${pi+1}: ${esc(p.title)}</h2>`+p.paras.map((x,i)=>`<p>${letters?'<b>'+'ABCDEFGH'[i]+'</b> ':''}${esc(x)}</p>`).join('')+'</div>';
     p.groups.forEach(g=>{
       h+=`<h3>Questions ${n+1}&ndash;${n+g.items.length}</h3><p>${g.instr}</p>`;
       if(g.options)h+='<ul class="opts">'+g.options.map(o=>`<li><b>${o[0]}</b> ${esc(o[1])}</li>`).join('')+'</ul>';
@@ -27,11 +28,11 @@ function render(){
   }).join('');
   q('score').textContent=''; show(0); count();
 }
-function show(i){page=i; document.querySelectorAll('section.passage').forEach((s,n)=>s.hidden=n!==i); q('tabs').innerHTML=[0,1,2].map(n=>`<button data-to="${n}" ${n===i?'aria-current="page"':''}>Passage ${n+1}</button>`).join('')}
+function show(i){page=i; const P=document.querySelectorAll('section.passage'); P.forEach((s,n)=>s.hidden=n!==i); q('tabs').innerHTML=[...P].map((x,n)=>`<button data-to="${n}" ${n===i?'aria-current="page"':''}>${UNIT} ${n+1}</button>`).join('')}
 function count(){q('done').textContent=Object.values(ans()).filter(x=>x.trim()).length+' / 40 answered'}
 const norm=s=>(s||'').toLowerCase().replace(/[.,;]+$/,'').replace(/’/g,"'").replace(/\s+/g,' ').trim();
-/* approximate Academic Reading conversion; real tests vary slightly */
-const band=n=>[[39,'9'],[37,'8.5'],[35,'8'],[33,'7.5'],[30,'7'],[27,'6.5'],[23,'6'],[19,'5.5'],[15,'5'],[13,'4.5'],[10,'4']].find(b=>n>=b[0]);
+/* approximate conversions; real tests vary slightly */
+const band=n=>(GT?[[40,'9'],[39,'8.5'],[37,'8'],[36,'7.5'],[34,'7'],[32,'6.5'],[30,'6'],[27,'5.5'],[23,'5'],[19,'4.5'],[15,'4']]:[[39,'9'],[37,'8.5'],[35,'8'],[33,'7.5'],[30,'7'],[27,'6.5'],[23,'6'],[19,'5.5'],[15,'5'],[13,'4.5'],[10,'4']]).find(b=>n>=b[0]);
 function mark(){
   let n=0, got=0; const a=ans();
   T[S.t].forEach(p=>p.groups.forEach(g=>g.items.forEach(it=>{
